@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A surprise for you</title>
+<meta name="claude:search" content="A birthday surprise with two playful questions, then a scrapbook card to zoom into for a hidden line, and a closing birthday message.">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;1,500;1,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f1eada;--card:#fffdf8;--ink:#3e421c;--red:#b03e30;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1f2112;--card:#2e3119;--ink:#f1eada;--red:#f08a78}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1f2112;--card:#2e3119;--ink:#f1eada;--red:#f08a78}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:500 1.1rem/1.6 Lora,Georgia,serif;text-align:center}
+section{max-width:30rem;margin:auto;padding:2rem 1.25rem;display:flex;flex-direction:column;align-items:center;gap:1.25rem}
+.q{min-height:90vh;justify-content:center}
+h1{font:italic 700 2.4rem/1.2 Lora,Georgia,serif;color:var(--red)}
+input{font:inherit;width:100%;padding:.8rem;text-align:center;border:2px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink)}
+button{font:italic 700 1.1rem Lora,Georgia,serif;padding:.8rem 1.8rem;border:0;border-radius:99px;background:var(--red);color:var(--bg);cursor:pointer}
+#pop{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:1.5rem}
+#pop div{background:var(--card);border-radius:18px;padding:2rem 1.5rem;max-width:22rem;display:flex;flex-direction:column;align-items:center;gap:1.25rem;font-size:1.3rem}
+#view{width:100%;aspect-ratio:9/16;overflow:auto;border-radius:10px;box-shadow:0 10px 30px #0004}
+#view svg{display:block;width:100%}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<section class="q" id="s1">
+  <h1>First things first</h1>
+  <label for="age">How old are you?</label>
+  <input id="age" type="number" inputmode="numeric" min="1" max="120">
+  <button id="b1">Tell the truth</button>
+</section>
+<section class="q" id="s2" hidden>
+  <h1>Very important question</h1>
+  <label for="bro">Who is your favourite brother?</label>
+  <input id="bro" type="text" autocomplete="off">
+  <button id="b2">Lock my answer</button>
+</section>
+<section id="s3" hidden>
+  <h1 class="zoom" hidden>Look closely</h1>
+  <p class="zoom" hidden>Zoom in between “birthday” and “bai”. I wrote something very small there.</p>
+  <p class="zoom" hidden>Tap that spot to zoom. Tap again to go closer.</p>
+  <div id="view">
+    <svg viewBox="0 0 1080 1920" role="img" aria-label="Birthday scrapbook card with a tiny hidden line">
+      <image href="card.png" width="1080" height="1920"/>
+      <rect x="540" y="252" width="30" height="16" fill="#f1eada"/>
+      <text id="secret" x="555" y="262" text-anchor="middle" font-size="5" fill="#b03e30" font-family="Lora,Georgia,serif"></text>
+    </svg>
+  </div>
+  <button id="b3">Next</button>
+</section>
+<section class="q" id="s4" hidden>
+  <h1>Happy birthday, bai!</h1>
+  <p>May you stay happy and healthy, and may this year give you everything you’re wishing for. Keep smiling, keep annoying me.</p>
+  <p>Love, your Minu</p>
+</section>
+<div id="pop" role="alertdialog" aria-labelledby="msg" hidden><div><p id="msg"></p><button id="ok">Okay</button></div></div>
+<script>
+const SECRET='bankali';
+const $=id=>document.getElementById(id);
+$('secret').textContent=SECRET;
+let next;
+function show(id){['s1','s2','s3','s4'].forEach(s=>$(s).hidden=s!==id);scrollTo(0,0)}
+function pop(text,to){$('msg').textContent=text;next=to;$('pop').hidden=false;$('ok').focus()}
+$('ok').onclick=()=>{$('pop').hidden=true;if(next)show(next)};
+$('b1').onclick=()=>{
+  const a=Number($('age').value);
+  if(!(a>0&&a<121))return pop('Numbers only, madam. Your real age!');
+  pop(a+'?! Are you sure? Your face says '+a+', your drama says 5. 😂','s2');
+};
+$('b2').onclick=()=>{
+  const n=$('bro').value.trim();
+  if(!n)return pop('Don’t be shy. Type a name!');
+  pop(/minu/i.test(n)?'Correct! Mummy ka Minu 😎':'No! Wrong answer. It’s Mummy ka Minu 😎','s3');
+};
+[['age','b1'],['bro','b2']].forEach(([i,b])=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$(b).click()}));
+const view=$('view'),svg=view.querySelector('svg'),levels=[1,4,12];
+let z=0;
+let zooming=false;
+svg.addEventListener('click',e=>{
+  if(!zooming)return;
+  const r=svg.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
+  z=(z+1)%levels.length;
+  svg.style.width=levels[z]*100+'%';
+  view.scrollLeft=fx*svg.clientWidth-view.clientWidth/2;
+  view.scrollTop=fy*svg.getBoundingClientRect().height-view.clientHeight/2;
+});
+$('b3').onclick=()=>{
+  if(zooming)return show('s4');
+  zooming=true;
+  document.querySelectorAll('.zoom').forEach(el=>el.hidden=false);
+  $('b3').textContent='I found it';
+  scrollTo(0,0);
+};
+</script>
+</body>
+</html>
